@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OW Map Studio 3D</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="icon" href="data:,">
+<header>
+ <svg viewBox="0 0 42 42" width="36" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2 39 12V30L21 40 3 30V12Z M3 25 15 11 25 24 30 18 39 29 M9 33 17 24 26 36"/></svg>
+ <strong>OW <span>Map Studio</span></strong>
+ <button id="new">＋ Nowa</button><button id="import">Import OW</button><button id="open">Otwórz</button><button id="save">Zapisz projekt</button>
+ <button id="labTab" title="Rzeźba terenu, materiały i światło">⛰ Krajobraz</button>
+ <button id="artTab" title="Warstwy i fragmenty terenu (F3)">Grafika</button>
+ <button id="planTab" title="Roślinność, drogi i strategia (F8)">Planowanie</button>
+ <div class="grow"></div>
+ <button id="undo" title="Cofnij (Ctrl+Z)">↶</button><button id="redo" title="Ponów (Ctrl+Y)">↷</button>
+ <button id="export" class="primary">Eksport do OW ↗</button>
+</header>
+<main>
+ <aside>
+  <h2>Projekt <span id="dimensions"></span></h2>
+  <button id="dataSource" class="wide">Folder gry lub moda…</button>
+  <input id="name" aria-label="Nazwa folderu misji" maxlength="23" autocomplete="off">
+  <p id="source" class="note" hidden></p>
+  <nav class="row"><button id="editTab" class="active">Edycja</button><button id="unitTab" title="F5">Jednostki</button><button id="moveTab">Ruch</button><button id="areaTab">Obszary</button></nav>
+  <label>Promień <output id="rad"></output></label>
+  <input type="range" min="0" max="8" value="1" id="radius" aria-label="Promień">
+  <div id="artPanel" hidden>
+   <nav class="row" id="artNav"><button value="masks" class="active">Warstwy</button><button value="patch">Fragmenty</button></nav>
+   <div id="masksPage">
+    <div id="stack"></div>
+    <div class="row"><button id="upCoat">↑ Wyżej</button><button id="downCoat">↓ Niżej</button><button id="clearCoat">Wyczyść</button></div>
+    <h2>Materiał <span id="coverageText"></span></h2>
+    <select id="tile" aria-label="Tekstura warstwy"></select>
+    <div id="finish" class="tiles"></div>
+    <h2>Maska</h2>
+    <nav id="maskTools" class="row"><button class="active" value="add">Maluj</button><button value="erase">Gumka</button><button value="fill">Wypełnij</button></nav>
+    <select id="tip" aria-label="Kształt pędzla"><option value="round">Okrągły</option><option value="ragged">Nieregularny</option><option value="spray">Rozprysk</option></select>
+    <div class="tiles" id="tipSettings"></div>
+    <h2>Maska z terenu</h2>
+    <select id="maskSource" aria-label="Kształt maski z terenu"><option value="cliff">Strome zbocza</option><option value="scree">Piargi u podnóża</option><option value="coast">Linia brzegowa</option><option value="groves">Kępy na równinach</option></select>
+    <button id="generateMask" class="wide">Dopasuj maskę do terenu</button>
+    <p class="note">Pędzel nakłada teksturę na obraz mapy. Wypełnienie obejmuje całą warstwę. Typy terenu i ruch pozostają bez zmian.</p>
+   </div>
+   <div id="patchPage" hidden>
+    <h2>Fragment mapy</h2>
+    <div class="tiles"><button id="selectPatch">Zaznacz</button><button id="pastePatch">Wklej</button><button id="rotatePatch">Obróć o 60°</button><button id="flipPatch">Odbij</button></div>
+    <div id="patchHint" class="summary"></div>
+    <label class="inline"><input id="material" type="checkbox" checked>Podłoże</label>
+    <label class="inline"><input id="reliefCopy" type="checkbox" checked>Wysokość i woda</label>
+    <label class="inline"><input id="environment" type="checkbox" checked>Otoczenie</label>
+    <label class="inline"><input id="masksCopy" type="checkbox" checked>Maski materiałów</label>
+    <p class="note">Podłoże razem z wysokością przenosi typy terenu. Samo podłoże kopiuje wygląd. Zablokowane maski pozostają bez zmian.</p>
+    <h2>Biblioteka lokalna</h2>
+    <input id="patchName" maxlength="48" placeholder="Nazwa fragmentu" aria-label="Nazwa fragmentu">
+    <button id="storePatch" class="wide">Zapisz w bibliotece</button>
+    <select id="libraryPatch" aria-label="Zapisane fragmenty"></select>
+    <button id="readPatch" class="wide">Użyj fragmentu</button>
+   </div>
+  </div>
+  <div id="planPanel" hidden>
+   <nav id="planNav" class="row"><button value="forest">Roślinność</button><button value="road">Drogi</button><button value="strategy">Strategia</button></nav>
+   <div id="forestPage">
+    <h2>Generator roślinności</h2>
+    <select id="biome" aria-label="Rodzaj lasu"><option value="mixed">Las mieszany</option><option value="pine">Bór iglasty</option><option value="leaf">Las liściasty</option></select>
+    <select id="forestArea" aria-label="Zakres generatora"></select>
+    <div class="row"><input id="forestSeed" aria-label="Ziarno lasu" type="number" min="0" max="999999" value="41"><button id="shuffleForest">Losuj</button></div>
+    <label for="density">Gęstość <output id="densityVal"></output></label>
+    <input type="range" id="density" min="0" max="100" value="55" data-unit="%">
+    <label for="grove">Skala skupisk <output id="groveVal"></output></label>
+    <input type="range" id="grove" min="3" max="32" value="12" data-unit="">
+    <label for="glades">Polany <output id="gladesVal"></output></label>
+    <input type="range" id="glades" min="0" max="100" value="36" data-unit="%">
+    <label for="shrubs">Udział krzewów <output id="shrubsVal"></output></label>
+    <input type="range" id="shrubs" min="0" max="100" value="24" data-unit="%">
+    <label for="rocks">Kamienie <output id="rocksVal"></output></label>
+    <input type="range" id="rocks" min="0" max="50" value="5" data-unit="%">
+    <label class="inline"><input type="checkbox" id="bufferZone" checked>Chroń drogi i dojazdy do baz, złóż i startów</label>
+    <div class="summary" id="forestReport"></div>
+    <button class="primary wide" id="plant">Rozmieść obiekty</button>
+    <p class="note">Podgląd obejmuje tylko wolne pola. Ciemna zieleń to drzewa, jasna to krzewy, a szary to kamienie.</p>
+   </div>
+   <div id="roadPage" hidden>
+    <h2>Przebieg drogi <span id="roadCount"></span></h2>
+    <p class="note">Klikaj kolejne punkty i przeciągaj je na mapie. Złoty pas wyznacza jezdnię, błękit oznacza bród, a czerwień konflikt.</p>
+    <div class="tiles"><button id="roadPop">↶ Cofnij punkt</button><button id="roadClear">Wyczyść szkic</button></div>
+    <label for="roadMaterial">Nawierzchnia</label>
+    <select id="roadMaterial"><option value="10">Droga gruntowa</option><option value="7">Kamienna</option><option value="11">Piaszczysta</option></select>
+    <label for="roadWidth">Szerokość w heksach <output id="roadWidthVal"></output></label>
+    <input type="range" id="roadWidth" min="1" max="10" value="4" data-unit="">
+    <label for="shoulder">Szerokość pobocza <output id="shoulderVal"></output></label>
+    <input type="range" id="shoulder" min="1" max="6" value="2" data-unit="">
+    <label for="grading">Wyrównanie terenu <output id="gradingVal"></output></label>
+    <input type="range" id="grading" min="0" max="100" value="85" data-unit="%">
+    <label class="inline"><input type="checkbox" id="roadFord">Utwórz bród przy przecięciu wody</label>
+    <div id="roadReport" class="summary"></div>
+    <button class="primary wide" id="buildRoad">Wytycz drogę</button>
+    <button class="wide" id="roadRoute">Sprawdź odcinek w F6</button>
+   </div>
+   <div id="strategyPage" hidden>
+    <h2>Elementy strategiczne</h2>
+    <div id="strategicTools" class="tiles">
+     <button value="oil">● Ropa</button><button value="sib">◆ Syberyt</button>
+     <button value="base">▣ Baza</button><button value="start">⚑ Start</button>
+     <button value="moveResource">Przenieś złoże</button><button value="remove">Usuń</button>
+    </div>
+    <div id="sideSettings">
+     <label for="planSide">Strona</label><select id="planSide"></select>
+    </div>
+    <div id="baseSettings">
+     <select id="baseNation" aria-label="Nacja bazy"><option value="1">USA</option><option value="2">Arabowie</option><option value="3">Rosja</option></select>
+     <select id="baseDir" aria-label="Kierunek magazynu"></select>
+     <div id="stock"><label>Skrzynie<input id="cans" type="number" min="0" max="9999" value="600"></label><label>Ropa<input id="oil" type="number" min="0" max="9999" value="120"></label><label>Syberyt<input id="siberium" type="number" min="0" max="9999" value="100"></label></div>
+    </div>
+    <div class="summary" id="strategyHint"></div>
+    <h2>Na mapie</h2>
+    <select id="strategyList" aria-label="Pokaż na mapie"></select>
+    <p class="note">Ropa jest bursztynowa, syberyt fioletowy, start zielony. Magazyn bazy edytujesz w F5. Start tworzy jednoheksowy obszar MSStart1–8 dla SAIL. Skrypt misji decyduje, kto się tam pojawi.</p>
+   </div>
+  </div>
+  <div id="labPanel" hidden>
+   <h2>Mapa wysokości <span id="heightInfo"></span></h2>
+   <div id="heightBox"><canvas id="heights" aria-label="Rysuj wysokości terenu"></canvas></div>
+   <div class="tiles"><button id="readHeight">↑ Wczytaj obraz</button><button id="saveHeight">↓ Wysokość PNG</button></div>
+   <input type="file" id="heightFile" hidden accept="image/png,image/bmp,image/jpeg,image/webp">
+   <nav class="row" id="labNav"><button value="sculpt" class="active">Pędzel</button><button value="generate">Kształt</button><button value="river">Rzeka</button><button value="light">Światło</button><button value="backdrop">Obraz</button></nav>
+   <div id="sculptPage">
+    <div id="brushes" class="tiles"></div>
+    <label for="power">Siła pędzla <output id="powerVal"></output></label>
+    <input id="power" type="range" min="1" max="10" value="4">
+    <label for="hardness">Twardość <output id="hardnessVal"></output></label>
+    <input id="hardness" type="range" min="0" max="100" step="5" value="25">
+    <label for="relief">Pion w podglądzie 3D <output id="reliefVal">1×</output></label>
+    <input type="range" id="relief" min="1" max="3" step=".25" value="1">
+    <p class="note">Rysuj na mapie wysokości lub w 3D. Jaśniejsze miejsca leżą wyżej.</p>
+   </div>
+   <div id="generatePage" hidden>
+    <label for="shape">Krajobraz</label>
+    <select id="shape"><option value="ridge">Grzbiety górskie</option><option value="rolling">Wzgórza</option><option value="island">Wyspa</option><option value="valley">Dolina polodowcowa</option><option value="cliffs">Kanion z klifami</option></select>
+    <div class="row"><input id="seed" aria-label="Ziarno generatora" type="number" min="0" max="999999" value="127"><button id="randomize" title="Losuj ziarno">Losuj</button></div>
+    <label for="scale">Skala <output id="scaleVal"></output></label>
+    <input type="range" id="scale" min="6" max="72" value="26">
+    <label for="peak">Maksymalna wysokość <output id="peakVal"></output></label>
+    <input type="range" id="peak" min="1" max="24" value="22">
+    <button class="primary wide" id="makeRelief">Generuj rzeźbę</button>
+    <div class="tiles" id="filters">
+     <button value="erode">Erozja</button><button value="smooth">Wygładź</button>
+     <button value="terrace">Tarasy</button><button value="invert">Odwróć</button>
+    </div>
+    <h2>Spływ po zboczach</h2>
+    <label for="rain">Liczba cykli deszczu <output id="rainVal"></output></label>
+    <input type="range" id="rain" min="1" max="32" step="1" value="12">
+    <button id="runoff" class="wide">Erozja wodna</button>
+   </div>
+   <div id="riverPage" hidden>
+    <h2>Koryto rzeki <span id="riverCount"></span></h2>
+    <p class="note">Klikaj od źródła do ujścia. Przeciągnij punkt, aby skorygować łuk. Złoty pas oznacza bród, biały wodospad.</p>
+    <nav id="markers" class="row"><button value="bend" class="active">Łuk</button><button value="ford">Bród</button><button value="fall">Wodospad</button></nav>
+    <div class="tiles"><button id="popPoint">↶ Cofnij punkt</button><button id="clearPoints">Wyczyść szkic</button></div>
+    <label for="widthRiver">Szerokość w heksach <output id="widthRiverVal"></output></label>
+    <input type="range" id="widthRiver" min="2" max="16" step="1" value="6">
+    <label for="depth">Głębokość koryta <output id="depthVal"></output></label>
+    <input type="range" id="depth" min="1" max="4" step="1" value="3">
+    <label for="bank">Szerokość brzegu <output id="bankVal"></output></label>
+    <input type="range" id="bank" min="1" max="5" step="1" value="2">
+    <label for="outlet">Poziom wody przy ujściu <output id="outletVal"></output></label>
+    <input type="range" id="outlet" min="1" max="24" step="1" value="4">
+    <label for="drop">Spadek od źródła <output id="dropVal"></output></label>
+    <input type="range" id="drop" min="0" max="12" step="1" value="4">
+    <label class="inline"><input type="checkbox" id="roads" checked>Brody na przecięciach z drogami</label>
+    <button id="carve" class="wide primary">Wyżłób koryto</button>
+    <div class="note" id="riverInfo"></div>
+   </div>
+   <div id="lightPage" hidden>
+    <label for="azimuth">Kierunek słońca <output id="azimuthVal"></output></label>
+    <input type="range" id="azimuth" min="0" max="360" step="5" value="320">
+    <label for="altitude">Wysokość słońca <output id="altitudeVal"></output></label>
+    <input type="range" id="altitude" min="10" max="85" value="40">
+    <div id="lightControl"></div>
+    <label for="shadows">Cienie kierunkowe <output id="shadowsVal"></output></label>
+    <input type="range" id="shadows" min="0" max="100" step="1" value="72">
+    <label for="ao">Okluzja otoczenia <output id="aoVal"></output></label>
+    <input type="range" id="ao" min="0" max="100" step="1" value="56">
+    <label for="mixing">Przenikanie materiałów <output id="mixingVal"></output></label>
+    <input type="range" id="mixing" min="0" max="100" step="1" value="60">
+    <label for="moisture">Wilgotność gruntu <output id="moistureVal"></output></label>
+    <input type="range" id="moisture" min="0" max="100" step="1" value="42">
+    <label for="weathering">Piargi i brzegi <output id="weatheringVal"></output></label>
+    <input type="range" id="weathering" min="0" max="100">
+    <label for="bounce">Światło odbite <output id="bounceVal"></output></label>
+    <input type="range" id="bounce" min="0" max="100">
+    <label for="haze">Mgła w dolinach <output id="hazeVal"></output></label>
+    <input type="range" id="haze" min="0" max="100">
+    <label class="inline"><input id="hd" type="checkbox">Dołącz obraz RGB do nowego GBI</label>
+    <p class="note">Cienie drzew i budynków są widoczne w podglądzie. Podkład z kryciem 100% zasłania materiały pod spodem.</p>
+    <p class="note">0° oznacza północ, 90° wschód. Światło i cienie terenu zostaną zapisane w podkładzie gry.</p>
+    <button id="saveGround" class="wide">↓ Render podłoża PNG</button>
+   </div>
+   <div id="backdropPage" hidden>
+    <h2>Podkład graficzny <span id="renderSize"></span></h2>
+    <p class="note">Wczytaj render z Bryce lub inny obraz całej mapy. Krycie 100% pozwala zachować oświetlenie z obrazu.</p>
+    <input hidden id="backgroundFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp">
+    <div class="tiles"><button id="readBackground">Wczytaj obraz</button><button id="removeBackground">Usuń podkład</button></div>
+    <label for="alignment">Dopasowanie obrazu</label>
+    <select id="alignment"><option value="top">Widok z góry bez marginesów</option><option value="ow">Projekcja OW z marginesami</option></select>
+    <label for="opacity">Krycie obrazu <output id="opacityVal"></output></label>
+    <input type="range" min="0" max="100" step="5" id="opacity" value="100">
+    <p class="note" id="imageState"></p>
+    <p class="note">Zaimportowany obraz zmienia wyłącznie grafikę. Sprawdź rzeczywiste podłoże w F2 i przejścia w F6.</p>
+   </div>
+   <div id="bounds">
+    <h2>Zakres zmian</h2>
+    <select id="extent" aria-label="Zakres zmian"><option value="0">Cała mapa</option></select>
+    <label class="inline"><input type="checkbox" id="protect" checked>Chroń drogi, wodę i brzegi</label>
+    <label for="snow">Granica śniegu <output id="snowVal"></output></label>
+    <input type="range" id="snow" min="6" max="25" value="18">
+    <label for="rock">Próg skał na zboczu <output id="rockVal"></output></label>
+    <input type="range" id="rock" min="1" max="5" value="3">
+    <button id="dress" class="wide">Materiały według wysokości i stoku</button>
+   </div>
+  </div>
+  <div id="editPanel">
+  <h2>Narzędzia</h2>
+  <div id="tools" class="tiles"></div>
+  <div id="flatPanel" hidden><label>Poziom <output id="val"></output></label>
+   <input type="range" min="0" max="24" id="level" value="4" aria-label="Poziom"></div>
+  <h2>Tekstury <span id="selected"></span></h2>
+  <label class="inline"><input type="checkbox" id="visualOnly">Maluj tylko wygląd</label>
+  <div id="textures" class="tiles"></div>
+  <div class="row"><button id="replace">Własna tekstura</button><button id="restore" title="Przywróć teksturę" aria-label="Przywróć teksturę">⟲</button></div>
+  <h2>Otoczenie</h2>
+  <div class="tiles" id="props"></div>
+  <h2>Biblioteka otoczenia</h2>
+  <select id="envSet" aria-label="Zestaw otoczenia"></select>
+  <div class="row"><select id="envVar" aria-label="Wariant otoczenia"></select><button id="env">Rozmieść</button></div>
+  <div class="note" id="envInfo"></div>
+  <div id="shadeControl"><label>Siła cieniowania <output id="lightVal"></output></label>
+  <input type="range" min="0" max="140" step="5" value="100" id="light" aria-label="Siła cieniowania"></div>
+  </div>
+  <div id="unitPanel" hidden>
+   <h2>Rozmieszczanie</h2>
+   <select id="nation" aria-label="Nacja"><option value="1">USA</option><option value="2">Arabowie</option><option value="3">Rosja</option></select>
+   <select id="kind" aria-label="Rodzaj"><option value="BUILDING">Budynki</option><option value="HUMAN">Postacie</option><option value="VEHICLE">Pojazdy</option></select>
+   <select id="unitType" aria-label="Typ jednostki"></select>
+   <div class="tiles"><div><label for="side">Strona</label><input id="side" type="number" min="0" max="8" value="1"></div>
+    <div><label for="direction">Kierunek</label><select id="direction" aria-label="Kierunek"></select></div></div>
+   <label for="ident">Identyfikator SAIL</label>
+   <input id="ident" placeholder="Nadawany automatycznie" maxlength="31">
+   <div id="unitTools" class="tiles"></div>
+   <div id="unitInfo" class="summary"></div>
+   <h2>Na mapie <span id="unitCount"></span></h2>
+   <select id="unitList" aria-label="Wybierz jednostkę"></select>
+   <div id="selectedUnit" class="note"></div>
+   <div id="unitActions" hidden>
+    <label for="hp">Wytrzymałość · 1–1000</label>
+    <input id="hp" type="number" min="1" max="1000">
+    <div class="tiles"><button id="relocate">Przesuń</button><button id="rotateUnit">Obróć ↻</button>
+     <button id="focusUnit">Pokaż</button><button id="deleteUnit">Usuń</button></div>
+   </div>
+   <p class="note">Błękit oznacza obrys, zieleń wejścia, a czerwień kolizję. Złoty obrys wskazuje wybór. Źródłowe ID są chronione.</p>
+  </div>
+  <div id="movePanel" hidden>
+   <h2>Profil ruchu</h2>
+   <select id="profile" aria-label="Profil ruchu"><option value="foot">Piechota</option><option value="ape">Małpolud</option><option value="wheel">Pojazd kołowy</option><option value="track">Pojazd gąsienicowy</option><option value="hover">Poduszkowiec</option></select>
+   <p class="note" id="profileHint">Podgląd orientacyjny. Kliknij dwa heksy, aby sprawdzić trasę.</p>
+   <div id="movement" class="tiles"></div>
+   <div class="summary" id="report" role="status"></div>
+   <label class="inline"><input type="checkbox" id="coverage" checked>Zasięg z A i wąskie przejścia</label>
+   <label for="destination">Sprawdź dojście do obszaru</label>
+   <select id="destination"></select>
+   <div id="analysis" class="note"></div>
+   <select id="problems" aria-label="Przejdź do problemu"></select>
+   <p class="note">Turkus oznacza wskazany obszar, żółty punkty SPECS. Fiolet oznacza odcięte pola, róż wąskie gardła. Punkty SPECS i wejścia sprawdzane są od A lub od największego dostępnego obszaru.</p>
+   <div id="key"><p>● Zwykły teren</p><p>● Woda, bagno lub stromy stok</p><p>● Zakaz, drzewo lub granica</p></div>
+   <h2>Typ terenu w grze</h2>
+   <select id="rule" aria-label="Typ terenu w grze"><option value="0">Według materiału</option></select>
+   <button id="ruleBrush">Maluj typ bez zmiany wyglądu</button>
+   <p class="note">Zmiana typu nie usuwa drzew. Przecinka zamienia podłoże w drogę i usuwa obiekty. Na stromym zboczu użyj też wyrównania.</p>
+   <button id="clearRoute">Wyczyść test trasy</button>
+  </div>
+  <div id="areaPanel" hidden>
+   <h2>Obszary SAIL</h2>
+   <select id="area" aria-label="Numer obszaru"></select>
+   <label for="areaName">Nazwa w grze</label>
+   <input id="areaName" maxlength="24">
+   <div id="areaTools" class="tiles"></div>
+   <p class="summary" id="areaInfo"></p>
+   <p class="note">Wybrany obszar jest złoty, pozostałe niebieskie. Możesz zaznaczyć jeden heks w kilku obszarach. Do pliku map.txt trafią tylko użyte obszary.</p>
+   <p class="note">Obszary służą do zdarzeń i celów misji. Samo zaznaczenie obszaru nie blokuje ruchu.</p>
+  </div>
+ </aside>
+ <section>
+  <canvas id="view" aria-label="Teren 3D"></canvas>
+  <div class="floating row">
+   <select id="layer" aria-label="Warstwa podglądu">
+    <option value="scene">Krajobraz 3D</option><option value="height">F1 · Wysokość</option>
+    <option value="ground">F2 · Typ terenu</option><option value="art">F3 · Grafika</option><option value="unit">F5 · Jednostki</option><option value="move">F6 · Ruch</option>
+    <option value="water">F7 · Typy wody</option><option value="area">Obszary SAIL</option><option value="plan">F8 · Planowanie</option>
+   </select>
+   <select id="quality" aria-label="Tryb renderowania" title="Finalny renderuje cały obraz w podwójnej rozdzielczości i zmniejsza go do formatu OW"><option value="draft">Roboczy</option><option value="real" selected>Realistyczny</option><option value="final">Finalny 2×</option></select>
+   <button id="objects" title="Pokaż lub ukryj obiekty w krajobrazie (F4)" class="active">Obiekty</button>
+   <button id="fit" title="Pokaż całą mapę (F)">Cała mapa</button>
+   <button id="top">Z góry</button><button id="grid" title="Siatka (G)">Siatka</button>
+   <button id="animate" aria-pressed="false" title="Animuj nurt i pianę w podglądzie materiałów 3D">≈ Nurt</button>
+  </div>
+  <div id="minimap"><canvas id="mini" width="168" height="138" title="Kliknij, aby przesunąć kamerę"></canvas></div>
+  <div id="notice" role="status" hidden></div>
+  <div class="help">LPM · edycja　 PPM · obrót　 ŚPM / spacja · przesuń　 Rolka · zoom</div>
+ </section>
+</main>
+<footer><span id="status">Gotowe</span><span class="grow"></span><button id="versions" title="Odzyskaj poprzednią wersję projektu">Historia zapisu</button><span id="zoom"></span><span id="targetMod"></span></footer>
+<dialog id="profilesBox">
+ <h1>Źródło danych</h1>
+ <p id="profileState"></p>
+ <label for="profileDir">Katalog Original War lub wybranego moda</label>
+ <input id="profileDir" placeholder="D:\\Gry\\Original War">
+ <div class="row"><button id="pickDir">Przeglądaj…</button><button id="scanDir">Wykryj źródła</button></div>
+ <select id="profileChoices" aria-label="Wykryte źródła" size="6"></select>
+ <p class="note">Profil gry zapisuje teren w folderze exports przy edytorze. Profil moda używa jego definicji i zapisuje nowe mapy w Missions/__RU. Zmiana źródła otwiera ponownie edytor.</p>
+ <p id="profileError" role="status"></p>
+ <div class="row"><button id="closeProfile">Anuluj</button><button id="offline">Bez gry</button><button id="useProfile" class="primary" disabled>Zastosuj</button></div>
+</dialog>
+<dialog id="historyBox">
+ <h1>Historia zapisu</h1>
+ <p>Ostatnie 20 automatycznych zapisów na tym komputerze. Szkice przed zatwierdzeniem nie trafiają do historii.</p>
+ <select id="versionsList" size="9" aria-label="Kopie automatyczne"></select>
+ <div class="row"><button id="closeHistory">Zamknij</button><button id="recover" class="primary">Otwórz wersję</button></div>
+</dialog>
+<dialog id="imports">
+ <h1>Import misji OW</h1>
+ <p>Wybierz misję z lokalnego moda. Eksport utworzy nowy folder w katalogu __RU wybranego moda. Misje z innych modów mogą wymagać ich bibliotek i danych.</p>
+ <input id="filter" type="search" placeholder="Szukaj moda lub misji…" aria-label="Szukaj misji">
+ <select id="missions" size="10" aria-label="Misje"></select>
+ <p id="importState"></p>
+ <div class="row"><button id="cancelImport">Anuluj</button><button id="loadMission" class="primary">Wczytaj kopię</button></div>
+</dialog>
+<dialog id="create">
+ <h1>Nowa mapa</h1>
+ <p>Zapisz bieżący projekt przed utworzeniem nowej mapy.</p>
+ <label>Szerokość <select id="width"></select></label>
+ <label>Wysokość <select id="height"></select></label>
+ <label>Krajobraz <select id="preset"><option value="river">Dolina rzeki</option><option value="flat">Pusta równina</option><option value="hills">Wzgórza</option><option value="alpine">Przełęcz górska</option><option value="canyon">Przełom z wodospadem</option></select></label>
+ <div class="row"><button id="cancel">Anuluj</button><button id="generate" class="primary">Utwórz mapę</button></div>
+</dialog>
+<dialog id="result">
+ <h1 id="headline"></h1><p id="message"></p><form method="dialog"><button class="primary">Zamknij</button></form>
+</dialog>
+<input hidden id="file" type="file" accept=".ow3d,.json">
+<input hidden id="image" type="file" accept="image/png,image/jpeg,image/webp">
+<script type="module" src="editor.js"></script>
+</html>

@@ -1,0 +1,144 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#182123;--border:#364344;--text:#e4e9e3;--dim:#a1b1af;--gold:#ffcb71}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px "Segoe UI",sans-serif}
+header,footer,.row{display:flex;align-items:center;gap:8px}
+header{height:66px;padding:0 18px;border-bottom:1px solid var(--border)}
+strong{font-size:19px;letter-spacing:-.6px;margin-right:30px}
+svg,strong,output,#selected{color:var(--gold)}
+strong span{color:var(--text)}
+.grow{flex:1}
+button,input,select{font:inherit;border:1px solid var(--border);background:#222e30;color:var(--text);border-radius:6px;padding:8px 11px;min-width:0}
+button{cursor:pointer;transition:background .1s}
+button:hover:not(:disabled){background:#354241}
+button:disabled{opacity:.42;cursor:default}
+.primary,.primary:hover:not(:disabled){background:var(--gold);color:#322412;font-weight:650;border-color:var(--gold)}
+.primary:hover{filter:brightness(1.09)}
+#undo,#redo{font-size:22px;padding:2px 10px 6px}
+#export{margin-left:8px}
+main{flex:1;display:flex;min-height:0}
+aside{width:274px;overflow:auto;scrollbar-width:thin;padding:0 16px 18px;border-right:1px solid var(--border)}
+h2,label{display:flex;justify-content:space-between;align-items:center}
+h2{margin:19px 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:1.55px;color:var(--dim)}
+h2 span,footer{font:12px Consolas,monospace;letter-spacing:0}
+input{width:100%;background:#101718}
+input[type=range]{accent-color:var(--gold);margin:7px 0 0;padding:0}
+label{margin-top:13px;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.tiles button,aside .row button{padding:7px 8px;text-align:left;font-size:13px}
+.tiles button.active,button.active{border-color:var(--gold);color:var(--gold);background:#403725}
+.tiles b{display:inline-block;width:21px;text-align:center;margin-right:3px}
+#textures button{padding:3px 5px 3px 3px;display:flex;align-items:center;gap:8px}
+#textures canvas{width:32px;height:28px;border-radius:4px}
+aside .row{margin-top:9px}
+#replace{text-align:center;flex:1}
+section{position:relative;flex:1;min-width:0;overflow:hidden}
+#view{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.floating,#minimap,.help,#notice{position:absolute;background:#152022ed;border:1px solid var(--border);border-radius:8px;box-shadow:0 3px 13px #0003}
+.floating{top:16px;left:16px;padding:5px;font-size:13px;gap:4px}
+.floating button{padding:6px 11px}
+#minimap{right:16px;bottom:16px;padding:6px;cursor:pointer}
+#mini{display:block;max-height:138px}
+.help{bottom:16px;left:16px;font-size:12px;padding:9px;color:#cad3cd;pointer-events:none}
+#notice{left:50%;top:75px;transform:translateX(-50%);padding:12px 20px;pointer-events:none;color:var(--gold)}
+footer{height:32px;padding:0 18px;gap:24px;color:var(--dim);border-top:1px solid var(--border)}
+dialog{background:var(--bg);border:1px solid #546462;border-radius:12px;padding:24px;width:430px;color:var(--text)}
+dialog::backdrop{background:#050908ab}
+h1{font-size:21px;margin:0}
+dialog p{line-height:1.6;white-space:pre-line;overflow-wrap:anywhere;color:#cedad8}
+dialog .row,form{justify-content:flex-end;margin-top:24px;text-align:right}
+nav.row{gap:4px;margin:12px 0}
+nav.row button{flex:1;text-align:center;padding:7px 3px}
+.inline{justify-content:flex-start;gap:6px;margin:0 0 7px;color:#c5cfcd}
+.inline input{width:auto;accent-color:var(--gold)}
+.note,.summary,#key{font-size:13px;line-height:1.55;color:#c0cbc7}
+.summary{padding:10px 12px;border:1px solid var(--border);background:#101718;border-radius:6px;margin:12px 0;white-space:pre-line;color:var(--gold)}
+#key p{margin:4px 0}
+#key p:first-child{color:#70d399}
+#key p:nth-child(2){color:#f7b757}
+#key p:last-child{color:#ff7f77}
+aside select,#ruleBrush,#clearRoute{width:100%;margin-bottom:8px;font-size:13px}
+#areaTools{margin-top:12px}
+.floating{flex-wrap:wrap;max-width:calc(100% - 32px)}
+.floating select{padding:6px}
+footer #status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#labTab{color:var(--gold)}
+aside.lab{width:326px}
+aside.lab h2{margin:12px 0 7px}
+aside.lab label{margin-top:7px}
+#heightBox{display:flex;align-items:center;justify-content:center;padding:6px;margin-bottom:6px;background:#0e1516;border:1px solid var(--border);border-radius:8px}
+#heights{cursor:crosshair;touch-action:none;image-rendering:pixelated;display:block;max-width:100%}
+#labNav button,#labPanel .tiles button{text-align:center}
+.wide{width:100%;margin:7px 0;font-size:13px}
+#bounds{border-top:1px solid var(--border);margin-top:10px}
+#bounds .inline{margin:4px 0 10px}
+#labPanel #seed{padding:6px 9px}
+#labPanel #shape{margin-top:6px;margin-bottom:0}
+@media(max-width:980px){.help{max-width:48%}aside{width:245px}strong{margin-right:0}header{font-size:12px;padding:0 6px;gap:4px}}
+@media(max-height:800px){h2{margin:12px 0 6px}header{height:52px}footer{height:25px}#textures canvas{height:21px}.tiles{gap:4px}.tiles button{padding:5px}}
+
+#imports{width:530px}
+#missions{width:100%;margin-top:10px;padding:4px}
+#missions option{padding:5px 9px}
+#source{font-size:12px;overflow-wrap:anywhere;border-left:2px solid var(--gold);padding-left:8px}
+#unitPanel .tiles,#unitTools,#problems,#analysis{margin:10px 0}
+#unitPanel .tiles>*{min-width:0}
+#unitPanel label{margin:0 0 5px}
+#envSet,#envVar{margin:0}
+#envInfo,#selectedUnit{overflow-wrap:anywhere;margin:8px 0}
+#unitPanel .tiles button{text-align:center}
+@media(max-width:1110px){header{gap:4px;padding:0 8px}header strong{margin-right:0}header button{padding:7px}nav.row button{font-size:12px}}
+@media(max-width:930px){header svg,header strong{display:none}}
+
+#labNav button{padding:7px 2px;font-size:12px}
+#riverPage .note{margin:8px 0}
+#riverPage .inline,#lightPage .inline{margin:10px 0}
+#markers{margin:9px 0}
+#markers button{font-size:12px}
+#riverInfo{color:var(--gold)}
+aside.lab:has(#riverPage:not([hidden])) #heightBox,
+aside.lab:has(#riverPage:not([hidden])) #heightBox+.tiles,
+aside.lab:has(#riverPage:not([hidden])) #labPanel>h2{display:none}
+
+aside.planning{width:326px}
+aside.planning>label[for=radius],aside.planning>nav,aside.planning>label:has(#rad),aside.planning>#radius{display:none}
+#planNav{margin:14px 0}
+#planPanel label{margin:9px 0 4px}
+#planPanel .inline{margin-top:16px}
+#planPanel .tiles button{text-align:center}
+#planPanel .summary{margin-bottom:4px}
+#planPanel .wide{margin-bottom:0}
+#strategyPage button[value=oil]{color:#ffb553}
+#strategyPage button[value=sib]{color:#dfa4f6}
+#strategyPage button[value=start]{color:#7ee7af}
+#stock{display:flex;gap:6px}
+#stock label{display:block;flex:1;min-width:0}
+#stock input{padding:7px;margin-top:4px}
+@media(max-width:1080px){header strong{display:none}}
+
+aside.art{width:326px}
+aside.art>nav{display:none}
+#artPanel h2{margin:13px 0 6px}
+#artPanel label{margin:3px 0}
+#artPanel input[type=range]{margin:4px 0}
+#artPanel .row button{text-align:center;flex:1;padding:6px 3px}
+#artPanel .tiles{gap:6px 12px}
+#artPanel .tiles label{display:block;font-size:12px}
+#artPanel output{float:right}
+#artPanel .inline{margin:10px 0}
+#stack{display:grid;grid-template-columns:1fr 54px 58px;gap:4px}
+#stack button{padding:4px;font-size:12px}
+#stack button:first-child,#stack button:nth-child(3n+1){display:flex;align-items:center;gap:8px}
+#stack canvas{width:36px;height:24px;border-radius:4px}
+#versions{font:12px "Segoe UI",sans-serif;padding:2px 8px;white-space:nowrap}
+#historyBox{width:540px}
+#versionsList{width:100%}
+#versionsList option{padding:6px}
+aside.lab:has(#lightPage:not([hidden])) :is(#heightBox,#heightBox+.tiles,#labPanel>h2){display:none}
+@media(max-width:1210px){header strong{display:none}}
+@media(max-width:940px){header{flex-wrap:wrap;height:auto;padding:6px}}
+#profilesBox{width:560px}
+#profilesBox .row{margin-top:8px}
+#profileChoices{margin-top:12px;width:100%}
+#profileChoices option{padding:5px}
+#profileError{color:var(--gold)}
+#dataSource{margin-top:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
