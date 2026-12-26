@@ -53,17 +53,35 @@ def move(block,u,p):
     return block
 
 
+def lab_params(u, item):
+    wings = {i:b for i,b in catalog()['buildings'].items()
+             if b['nation']==item['nation'] and 'wing' in b}
+    count = item['slots']
+    special = [i for i,b in wings.items() if b['kind']!=9]
+    basic = next((i for i,b in wings.items() if b['kind']==9), None)
+    selected = u.get('wings',special[:count])
+    if (not isinstance(selected,list) or len(selected)!=count
+            or any(type(i)!=int or i not in special for i in selected)
+            or (count<2 and basic is None)):
+        raise ValueError('Wybierz skrzydła laboratorium tej samej nacji co budynek.')
+    left,right = selected + [basic]*(2-count)
+    return f' PARAMS {left} {right}'
+
+
 def create(u,p,base):
     kind,t,ident = u['kind'],u['type'],u['ident']
     static = kind=='BUILDING'
     if static:
         item = catalog()['buildings'].get(t)
+        if item and 'wing' in item:
+            raise ValueError('Zastąp osobne skrzydło '+ident+' całym laboratorium i wybierz specjalizacje.')
         if not item or item['nation']!=u['nation'] or not item['standalone']:
             raise ValueError('Nieprawidłowa definicja budynku.')
         definition = f'TYPE {t} LEVEL 1 BASE {base}'
-        if item['kind']==6:
-            definition += ' PARAMS 20 20'
         state = ''
+        if 'slots' in item:
+            definition += lab_params(u,item)
+            state = '        RESEARCH 0\n'
     elif kind=='HUMAN':
         if t not in PEOPLE or u['nation'] not in ((0,) if t==12 else (1,2,3)):
             raise ValueError('Nieprawidłowa klasa postaci.')

@@ -242,6 +242,10 @@
    <select id="nation" aria-label="Nacja"><option value="1">USA</option><option value="2">Arabowie</option><option value="3">Rosja</option></select>
    <select id="kind" aria-label="Rodzaj"><option value="BUILDING">Budynki</option><option value="HUMAN">Postacie</option><option value="VEHICLE">Pojazdy</option></select>
    <select id="unitType" aria-label="Typ jednostki"></select>
+   <div id="labWings" hidden>
+    <label for="wing1">Pierwsze skrzydło</label><select id="wing1"></select>
+    <div id="secondWing"><label for="wing2">Drugie skrzydło</label><select id="wing2"></select></div>
+   </div>
    <div class="tiles"><div><label for="side">Strona</label><input id="side" type="number" min="0" max="8" value="1"></div>
     <div><label for="direction">Kierunek</label><select id="direction" aria-label="Kierunek"></select></div></div>
    <label for="ident">Identyfikator SAIL</label>

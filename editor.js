@@ -189,6 +189,17 @@ function setupLibrary(){
  for(let n=0;n<6;n++)$('direction').add(new Option(n+' · '+(n*60)+'°',n))
  for(const [id,label] of [['place','Ustaw'],['pickUnit','Wybierz']])
   button('unitTools',id,label,()=>{select(id);updateLayer();draw()})
+ function labWings(){
+  const item=$('kind').value==='BUILDING'&&library.buildings[$('unitType').value]
+  $('labWings').hidden=!item?.slots
+  if(!item?.slots)return
+  $('secondWing').hidden=item.slots===1
+  const wings=Object.entries(library.buildings).filter(([,b])=>b.wing&&b.kind!==9&&b.nation===item.nation)
+  for(const [i,id] of ['wing1','wing2'].entries()){
+   $(id).replaceChildren(...wings.map(([n,b])=>new Option(b.wing,n)))
+   if(wings.length>i)$(id).selectedIndex=i
+  }
+ }
  function types(){
   const kind=$('kind').value,nation=+$('nation').value
   const items=kind==='BUILDING'?library.buildings:kind==='VEHICLE'?library.vehicles:library.people
@@ -197,15 +208,19 @@ function setupLibrary(){
    if(kind!=='HUMAN'&&(item.nation!==nation||!(item.available||item.standalone)))continue
    $('unitType').add(new Option(id+' · '+(item.name||item),id))
   }
+  labWings()
  }
  types()
  $('kind').onchange=$('nation').onchange=()=>{types();select('place');updateLayer();draw()}
- $('unitType').onchange=$('direction').onchange=()=>{select('place');updateLayer();draw()}
+ $('unitType').onchange=()=>{labWings();select('place');updateLayer();draw()}
+ $('direction').onchange=()=>{select('place');updateLayer();draw()}
 }
 function candidate(index){
  const id=data.units.reduce((id,u)=>Math.max(id,u.id+1),1)
  const kind=$('kind').value,type=+$('unitType').value
- return {id,index,kind,type,ident:$('ident').value.trim()||'MSUnit'+id,dir:+$('direction').value,
+ const slots=kind==='BUILDING'&&library.buildings[type]?.slots
+ const lab=slots?{wings:['wing1','wing2'].slice(0,slots).map(key=>+$(key).value)}:{}
+ return {id,index,kind,type,...lab,ident:$('ident').value.trim()||'MSUnit'+id,dir:+$('direction').value,
   nation:kind==='HUMAN'&&type===12?0:+$('nation').value,side:+$('side').value,hp:1000}
 }
 function listUnits(){

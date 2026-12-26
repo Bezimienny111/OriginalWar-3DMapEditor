@@ -62,6 +62,16 @@ def catalog():
                             nation=int(field(b,'NATION','0')), kind=int(field(b,'KIND','-1')),
                             shape=shape, entrances=pairs(b,'ENTRANCES'),
                             standalone=not ('ISEXTENSION' in b or 'ext.' in b.lower()))
+    # KIND 6–8 describes the whole laboratory. KIND 9–15 describes one wing.
+    labs = {6:'podstawowe', 7:'jedna specjalizacja', 8:'dwie specjalizacje'}
+    wings = {9:'Podstawowe', 10:'Uzbrojenie', 11:'Syberyt', 12:'Informatyka',
+             13:'Biologia', 14:'Czasoprzestrzeń', 15:'Optoelektronika'}
+    for item in buildings.values():
+        k = item['kind']
+        if k in wings:
+            item.update(standalone=False, wing=wings[k])
+        elif k in labs:
+            item.update(name='Laboratorium · '+labs[k], slots=k-6)
     vehicles = {}
     for i,b in blocks('vehicles.txt','CHASSIS_TYPE').items():
         name = re.search(r'NAME\s+"E\((.*?)\)',b)

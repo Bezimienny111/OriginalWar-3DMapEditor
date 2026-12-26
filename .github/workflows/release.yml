@@ -1,20 +1,17 @@
 name: Publish 1.0 beta
 on:
   push:
-    branches: ['main']
-    paths: ['.github/workflows/release.yml']
-    tags: ['v1.0-beta']
+    tags: ['v1.0-beta','v1.0-beta-fix1']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   publish:
-    if: github.ref == 'refs/tags/v1.0-beta' || github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/tags/v1.0-beta' || github.ref == 'refs/tags/v1.0-beta-fix1'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: v1.0-beta
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -24,6 +21,13 @@ jobs:
           python -B -m unittest
           for test in test_*.mjs; do node "$test"; done
       - run: |
+          if [ "$GITHUB_REF_NAME" = "v1.0-beta-fix1" ]; then
+            zip=OW-Map-Studio-1.0-beta-fix1.zip
+            git archive --format=zip --prefix=OW-Map-Studio/ -o "$zip" HEAD
+            gh release upload v1.0-beta "$zip"
+            gh release edit v1.0-beta --notes-file RELEASE.md
+            exit 0
+          fi
           git archive --format=zip --prefix=OW-Map-Studio/ -o OW-Map-Studio-1.0-beta.zip HEAD
           if gh release view v1.0-beta > /dev/null 2>&1; then exit 0; fi
           gh release create v1.0-beta OW-Map-Studio-1.0-beta.zip --verify-tag --title "1.0 beta" --notes-file RELEASE.md --latest --prerelease=false

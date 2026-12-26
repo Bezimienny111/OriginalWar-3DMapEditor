@@ -150,6 +150,8 @@ Wybierz **Otwórz → Kaskada3D.ow3d** albo **Nowa → Przełom z wodospadem**. 
 
 ![Podgląd budynków i dostępnych wejść](docs/Posterunek3D-F5.png)
 
+**Laboratorium w F5**. Wybierz nację, Budynki i wariant laboratorium. Każdy wariant ma dwa skrzydła. W podstawowym oba są ogólne, przy jednej specjalizacji drugie pozostaje podstawowe, przy dwóch wybierasz każde osobno. Na przykład dla USA wybierz dwie specjalizacje, Informatykę i Optoelektronikę. Wskaż stronę i ustaw cały budynek tak, żeby wejścia pozostały wolne. Jeśli w starszym projekcie ustawiono pojedyncze skrzydło, zastąp je pełnym budynkiem przed eksportem.
+
 W **F5** wybierz nację, rodzaj i typ, stronę oraz kierunek. **Ustaw** pokazuje pod kursorem obrys i wejścia. Podaj własny identyfikator SAIL lub pozostaw puste pole. Nowy magazyn główny tworzy bazę i pulę zasobów. Poza magazynami sprawdź przypisanie budynków do baz w OW Editorze, zwłaszcza gdy jedna strona ma ich kilka.
 
 **Wybierz** działa na obrysie i na liście. Możesz przesunąć jednostkę, obrócić ją i zmienić wytrzymałość. Usuwanie dotyczy jednostek dodanych w bieżącym projekcie. Oryginalne identyfikatory oraz jednostki poza planszą pozostają chronione. Skrypty tworzące jednostki w czasie gry nie są wykonywane w podglądzie.

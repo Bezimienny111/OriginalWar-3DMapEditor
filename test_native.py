@@ -13,6 +13,24 @@ import ow
 import units
 
 
+class LaboratoryTest(unittest.TestCase):
+    def test_building_and_wings(self):
+        from unittest.mock import patch
+        fixture = {k:dict(nation=1,standalone=True,slots=k-17) for k in (17,18,19)}
+        fixture.update({k:dict(nation=1,kind=k-11,wing=True,standalone=False) for k in (20,23,24)})
+        fixture[81] = dict(nation=3,kind=10,wing=True,standalone=False)
+        unit = dict(id=1,index=0,kind='BUILDING',ident='Lab',side=1,nation=1,dir=0,hp=1000)
+        def block(t,wings):
+            return units.create(dict(unit,type=t,wings=wings),dict(w=1,level=[1]),1)
+        with patch.object(units,'catalog',return_value=dict(buildings=fixture)):
+            self.assertIn('PARAMS 20 20',block(17,[]))
+            self.assertIn('PARAMS 24 20',block(18,[24]))
+            self.assertIn('TYPE 19 LEVEL 1 BASE 1 PARAMS 23 24',block(19,[23,24]))
+            for t,wings in [(19,[24]),(19,[24,81]),(19,[24,20]),(24,[])]:
+                with self.assertRaises(ValueError):
+                    block(t,wings)
+
+
 @unittest.skipUnless(catalog.CONNECTED and (catalog.ROOT/'Missions/__RU/Brod3D/map.txt').is_file(), 'Requires local ARC fixtures')
 class NativeTest(unittest.TestCase):
     def test_import_copy(self):
