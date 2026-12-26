@@ -1,17 +1,20 @@
 name: Publish 1.0 beta
 on:
   push:
+    branches: ['main']
+    paths: ['.github/workflows/release.yml']
     tags: ['v1.0-beta']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   publish:
-    if: github.ref == 'refs/tags/v1.0-beta'
+    if: github.ref == 'refs/tags/v1.0-beta' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: v1.0-beta
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -22,6 +25,7 @@ jobs:
           for test in test_*.mjs; do node "$test"; done
       - run: |
           git archive --format=zip --prefix=OW-Map-Studio/ -o OW-Map-Studio-1.0-beta.zip HEAD
+          if gh release view v1.0-beta > /dev/null 2>&1; then exit 0; fi
           gh release create v1.0-beta OW-Map-Studio-1.0-beta.zip --verify-tag --title "1.0 beta" --notes-file RELEASE.md --latest --prerelease=false
         env:
           GH_TOKEN: ${{ github.token }}
